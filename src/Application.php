@@ -120,14 +120,14 @@ abstract class Application
             throw new RuntimeException("Use init before making an instance of Application");
         }
 
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-
         new EnvLoader()->load($env_file);
         $this->framework = $framework;
 
         $this->executeFirstProcess();
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!new Csrf()->validateFromPost()) {

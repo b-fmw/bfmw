@@ -42,6 +42,7 @@ class Framework
 
         ini_set('error_log',getenv("ERROR_LOG_PATH")??"~/bfmw.log");
         ini_set('memory_limit',"512M");
+        ini_set('session.cookie_samesite',"Lax");
         mysqli_report(MYSQLI_REPORT_OFF);
     }
 
