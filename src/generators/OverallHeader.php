@@ -31,7 +31,7 @@ class OverallHeader extends PageGenerator
      * @param Application $application Current application instance used to
      *                                 detect the active page.
      */
-    public function __construct(Application $application, bool $withModal = true, bool $withUpdater = true)
+    public function __construct(Application $application, bool $withModal = true, bool $withUpdater = true, ?string $globalPosition = null, ?string $globalPath = null)
     {
         parent::__construct(new Templating("overall_header", "overall_header.html", self::PACKAGE_SOURCE_PATH . '/global_templates'));
 
@@ -61,13 +61,17 @@ class OverallHeader extends PageGenerator
         $assetBaseUrl = rtrim(getenv('BFMW_ASSET_BASE_URL') ?: self::PACKAGE_ASSET_BASE_URL, '/');
         $stylesheetGenerator = new HtmlHeadGenerator(self::PACKAGE_SOURCE_PATH . '/css', $assetBaseUrl . '/css');
         $jsGenerator = new HtmlHeadGenerator(self::PACKAGE_SOURCE_PATH . '/js', $assetBaseUrl . '/js');
+        $stylesheetGeneratorGlobal = $globalPath==null?null:new HtmlHeadGenerator("$globalPosition/$globalPath" . '/css', $globalPath . '/css');
+        $jsGeneratorGlobal = $globalPath==null?null:new HtmlHeadGenerator("$globalPosition/$globalPath" . '/js', $globalPath . '/js');
 
         $this->engine->affectToHTML(array(
             "FAVICON" => $application->getFavIcon(),
             "BFMW_IMAGES_BASE" => $assetBaseUrl . '/images',
             "BFMW_STYLE" => $stylesheetGenerator->generate(),
+            "GLOBAL_STYLE" => $stylesheetGeneratorGlobal?->generate(),
             "LOCAL_STYLE" => "$local_style?v=".filemtime($local_style),
             "BFMW_JS" => $jsGenerator->generate(),
+            "GLOBAL_JS" => $jsGeneratorGlobal?->generate(),
             "LOCAL_JS" => "$local_js?v=".filemtime($local_js)
         ));
 
