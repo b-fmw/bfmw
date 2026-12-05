@@ -40,6 +40,13 @@ interface DBConnector
      */
     function getData(string $req) : array;
     /**
+     * Executes a query and fetches the first result as an array.
+     *
+     * @param string $req The SQL query to execute.
+     * @return array An array representing the result set.
+     */
+    function getFirstData(string $req) : array;
+    /**
      * Executes a query and returns results indexed by a specific key.
      *
      * @param string $clef The column name to use as the array key.

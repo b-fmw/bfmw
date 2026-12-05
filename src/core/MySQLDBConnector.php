@@ -12,6 +12,7 @@ namespace bfmw\core;
 
 use mysqli;
 use mysqli_result;
+use Override;
 use RuntimeException;
 
 /**
@@ -47,6 +48,7 @@ class MySQLDBConnector implements DBConnector
      *
      * @throws RuntimeException If the connection to the database fails.
      */
+    #[Override]
     public function connect(): void
     {
         $this->conn = new mysqli(getenv('DB_SERVER'), getenv('DB_USER'), getenv('DB_PWD'), getenv('DB_DATABASE'));
@@ -61,6 +63,7 @@ class MySQLDBConnector implements DBConnector
      *
      * @return void
      */
+    #[Override]
     public function disconnect(): void
     {
         if (isset($this->conn)) {
@@ -74,8 +77,23 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL query to execute.
      * @return array An array of associative arrays representing the result set.
      */
+    #[Override]
     public function getData(string $req) : array {
         return $this->executeQuery($req);
+    }
+
+    /**
+     * Executes a query and fetches the first result as an array.
+     *
+     * @param string $req The SQL query to execute.
+     * @return array An array representing the result set.
+     */
+    #[Override]
+    function getFirstData(string $req) : array {
+        foreach ($this->executeQuery($req) as $first) {
+            return $first;
+        }
+        return [];
     }
 
     /**
@@ -85,6 +103,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL query to execute.
      * @return array An associative array where keys are values from the $clef column.
      */
+    #[Override]
     public function getDataWithKey(string $clef, string $req) : array {
         $res = $this->conn->query($req);
         $retour = array();
@@ -102,6 +121,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL query to execute.
      * @return mysqli_result|null The result object or null on failure.
      */
+    #[Override]
     public function doRequest(string $req) : ?mysqli_result {
         $retour = $this->conn->query($req);
         return $retour instanceof mysqli_result ? $retour : null;
@@ -113,6 +133,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL query to execute.
      * @return bool True on success, false on failure.
      */
+    #[Override]
     public function execRequest(string $req) : bool {
         return  $this->executeQuery($req) !== false;
     }
@@ -123,6 +144,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The string containing multiple SQL queries.
      * @return bool True if all queries were processed successfully.
      */
+    #[Override]
     public function execMultiRequest(string $req) : bool {
         $retour = true;
         $retour &= $this->conn->multi_query($req);
@@ -140,6 +162,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL query to execute.
      * @return int The number of rows affected by the query.
      */
+    #[Override]
     public function execRequestReturnAffectedLines(string $req) : int {
         $this->conn->query($req);
         return $this->conn->affected_rows;
@@ -151,6 +174,7 @@ class MySQLDBConnector implements DBConnector
      * @param string $req The SQL INSERT query.
      * @return int The ID of the last inserted row.
      */
+    #[Override]
     public function execRequestReturnLastId(string $req) : int {
         $this->conn->query($req);
         return $this->conn->insert_id;
@@ -161,6 +185,7 @@ class MySQLDBConnector implements DBConnector
      *
      * @return void
      */
+    #[Override]
     public function startTransaction() : void
     {
         $this->conn->query("BEGIN");
@@ -171,6 +196,7 @@ class MySQLDBConnector implements DBConnector
      *
      * @return void
      */
+    #[Override]
     public function commit() : void
     {
         $this->conn->query("COMMIT");
@@ -181,6 +207,7 @@ class MySQLDBConnector implements DBConnector
      *
      * @return void
      */
+    #[Override]
     public function rollback() : void
     {
         $this->conn->query("ROLLBACK");
@@ -200,6 +227,7 @@ class MySQLDBConnector implements DBConnector
      * @param bool $show_query Whether to echo/log the generated query (default: false).
      * @return int The last inserted ID on success, or -1 on failure.
      */
+    #[Override]
     public function createData(string $table_name,array $data,int $fields_to_use,bool $show_query = false) : int
     {
         $req = "INSERT INTO $table_name(";
