@@ -10,6 +10,7 @@
 
 namespace bfmw\core;
 
+use bfmw\Application;
 use bfmw\generators\CsrfGenerator;
 use bfmw\generators\ParametersGenerator;
 use bfmw\templating\Templating;
@@ -24,6 +25,14 @@ use bfmw\templating\Templating;
  */
 abstract class PageGenerator
 {
+    /**
+     * Quick access du parameter generator
+     * @var ParametersGenerator
+     */
+    protected ParametersGenerator $paramGenerator {
+        get => Application::$globalHelpers->paramGenerator;
+    }
+
     /**
      * The templating engine instance.
      * @var Templating
