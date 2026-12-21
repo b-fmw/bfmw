@@ -123,9 +123,9 @@ function normalizeBindingResponse(payload, fallbackText = '') {
 }
 
 toDoOnLoad(() => {
-  const triggers = document.querySelectorAll('[data-bfmw-manual-binding]')
+  const triggers = document.querySelectorAll('[data-bfmw-binding]')
   triggers.forEach((trigger) => {
-    trigger.removeAttribute('data-bfmw-manual-binding')
+    trigger.removeAttribute('data-bfmw-binding')
     const validator_id = trigger.dataset.bfmwValidatorId
     trigger.addEventListener(((trigger instanceof HTMLInputElement && (trigger.type === 'text' || trigger.type === 'password' || trigger.type === 'email')) ? 'blur' : 'change'),
       () => {
