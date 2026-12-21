@@ -47,7 +47,7 @@ The `applicationTest/index.php` file:
   - receives a `nom` form field,
   - decodes encoded parameters,
   - returns user messages.
-- `bindingInterceptor()`: handles asynchronous callbacks (`data-bfmw-binding`, `data-bfmw-manual-binding`) and returns JSON responses through `sendBindingResponse()`.
+- `bindingInterceptor()`: handles asynchronous callbacks (`data-bfmw-binding`) and returns JSON responses through `sendBindingResponse()`.
 
 ## 3) What happens on each page
 
