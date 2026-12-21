@@ -7,7 +7,7 @@
  * No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
  */
 const hideTimers = new WeakMap();
-const timerValue = 5000;
+const timerValue = 2000;
 
 function normalizeBindingValue(element, value) {
     if (element?.type === 'checkbox') {
