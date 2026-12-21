@@ -6,6 +6,9 @@
  * NoDerivatives — If you remix, transform, or build upon the material, you may not distribute the modified material.
  * No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
  */
+const hideTimers = new WeakMap();
+const timerValue = 5000;
+
 function normalizeBindingValue(element, value) {
     if (element?.type === 'checkbox') {
         return element.checked ? value : '0';
@@ -122,6 +125,19 @@ function normalizeBindingResponse(payload, fallbackText = '') {
     };
 }
 
+function showTemporarily(element) {
+  if (!element) return;
+
+  clearTimeout(hideTimers.get(element));
+
+  element.classList.remove('hide');
+
+  hideTimers.set(element, setTimeout(() => {
+    element.classList.add('hide');
+    hideTimers.delete(element);
+  }, timerValue));
+}
+
 toDoOnLoad(() => {
   const triggers = document.querySelectorAll('[data-bfmw-binding]')
   triggers.forEach((trigger) => {
@@ -137,14 +153,14 @@ toDoOnLoad(() => {
           trigger,
           () => {
             if (validator_id) {
-              document.getElementById(validator_id + '_done')?.classList.remove('hide')
+              showTemporarily(document.getElementById(validator_id + '_done'));
               document.getElementById(validator_id + '_fail')?.classList.add('hide')
             }
           },
           () => {
             if (validator_id) {
+              showTemporarily(document.getElementById(validator_id + '_fail'));
               document.getElementById(validator_id + '_done')?.classList.add('hide')
-              document.getElementById(validator_id + '_fail')?.classList.remove('hide')
             }
           },)
       })
