@@ -123,18 +123,32 @@ function normalizeBindingResponse(payload, fallbackText = '') {
 }
 
 toDoOnLoad(() => {
-    const triggers = document.querySelectorAll('[data-bfmw-binding]');
+  toDoOnLoad(() => {
+    const triggers = document.querySelectorAll('[data-bfmw-manual-binding]')
     triggers.forEach((trigger) => {
-        trigger.removeAttribute('data-bfmw-binding');
-        trigger.addEventListener(((trigger instanceof HTMLInputElement && trigger.type === 'text') ? 'blur' : 'change'), () => {
-            bfmw_bind(
-                trigger.dataset.encodedParameters,
-                trigger.value,
-                trigger,
-                trigger.dataset.csrfId,
-                trigger.dataset.csrfToken,
-                trigger
-            );
-        });
-    });
+      trigger.removeAttribute('data-bfmw-manual-binding')
+      const validator_id = trigger.dataset.bfmwValidatorId
+      trigger.addEventListener(((trigger instanceof HTMLInputElement && (trigger.type === 'text' || trigger.type === 'password' || trigger.type === 'email')) ? 'blur' : 'change'),
+        () => {
+          bfmw_bind(trigger.dataset.encodedParameters,
+            trigger.value,
+            trigger,
+            trigger.dataset.csrfId,
+            trigger.dataset.csrfToken,
+            trigger,
+            () => {
+              if (validator_id) {
+                document.getElementById(validator_id + '_done')?.classList.remove('hide')
+                document.getElementById(validator_id + '_fail')?.classList.add('hide')
+              }
+            },
+            () => {
+              if (validator_id) {
+                document.getElementById(validator_id + '_done')?.classList.add('hide')
+                document.getElementById(validator_id + '_fail')?.classList.remove('hide')
+              }
+            },)
+        })
+    })
+  });
 });
