@@ -49,6 +49,11 @@ class Forms extends PageGenerator
             "BFMW_PARAMETER_CHECK_MODIFY_NOM" => Application::$globalHelpers->paramGenerator->generateInline("form",array(
                 "toDelete" => "Example"
             )),
+            "BFMW_PARAMETER_CHECK_MODIFY_NOM_BINDING" => Application::$globalHelpers->paramGenerator->generateInline("param",array(
+                "where" => "5",
+                "field" => "FORM_NOM",
+                "tag" => "form_binding"
+            )),
             "BFMW_PARAMETER_BINDING" => Application::$globalHelpers->paramGenerator->generateInline("param",array(
                 "where" => "5",
                 "field" => "FORM_NOM",
