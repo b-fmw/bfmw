@@ -6,163 +6,226 @@
  * NoDerivatives — If you remix, transform, or build upon the material, you may not distribute the modified material.
  * No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
  */
-const hideTimers = new WeakMap();
-const timerValue = 2000;
 
-function normalizeBindingValue(element, value) {
-    if (element?.type === 'checkbox') {
-        return element.checked ? value : '0';
-    }
+const validationTimers = new WeakMap()
+const validationStates = new WeakMap()
+const timerValue = 2000
 
-    if (typeof value === 'string') {
-        return value.trim();
-    }
+function normalizeBindingValue (element, value) {
+	if (element instanceof HTMLFormElement) {
+		return new URLSearchParams(new FormData(element)).toString()
+	}
 
-    return value ?? '';
+	if (element instanceof HTMLInputElement && element.type === 'checkbox') {
+		return element.checked ? value : '0'
+	}
+
+	if (typeof value === 'string') {
+		return value.trim()
+	}
+
+	return value ?? ''
 }
 
-function resolveColorTarget(objColor) {
-    if (typeof objColor === 'string') {
-        return document.getElementById(objColor);
-    }
+function resolveColorTarget (objColor) {
+	if (typeof objColor === 'string') {
+		return document.getElementById(objColor)
+	}
 
-    return objColor ?? null;
+	return objColor ?? null
 }
 
-function applyBindingColor(target, success) {
-    if (!target) {
-        return;
-    }
+function applyBindingColor (target, success) {
+	if (!target) {
+		return
+	}
 
-    target.style.backgroundColor = success ? 'var(--background-success)' : 'var(--background-alert)';
+	target.style.backgroundColor = success ? 'var(--background-success)' : 'var(--background-alert)'
 }
 
-function bfmw_bind(encodedParameters, bindingValue, bindingElement, csrfId, csrfToken, objectToColorise, toDoAfterSuccess, toDoInCaseOfError = null) {
-    const target = resolveColorTarget(objectToColorise);
-    const normalizedValue = normalizeBindingValue(bindingElement, bindingValue);
+function bfmw_bind (encodedParameters, bindingValue, bindingElement, csrfId, csrfToken, objectToColorise,
+	toDoAfterSuccess, toDoInCaseOfError = null) {
+	const target = resolveColorTarget(objectToColorise)
+	const normalizedValue = normalizeBindingValue(bindingElement, bindingValue)
 
-    const params = new URLSearchParams({
-        bind: 'doing',
-        encoded_parameters: encodedParameters ?? '',
-        binding_value: String(normalizedValue),
-        csrf_id: csrfId ?? '',
-        csrf_token: csrfToken ?? ''
-    });
+	const params = new URLSearchParams({
+		bind: 'doing',
+		encoded_parameters: encodedParameters ?? '',
+		binding_value: String(normalizedValue),
+		csrf_id: csrfId ?? '',
+		csrf_token: csrfToken ?? ''
+	})
 
-    window.bfmwLoading?.show?.();
+	window.bfmwLoading?.show?.()
 
-    return fetch('index.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: params.toString()
-    }).then(async (response) => {
-        if (!response.ok) {
-            throw new Error(`Bind request failed with status ${response.status}`);
-        }
+	return fetch('index.php', {
+		method: 'POST', headers: {
+			'Content-Type': 'application/x-www-form-urlencoded'
+		}, body: params.toString()
+	}).then(async (response) => {
+		if (!response.ok) {
+			throw new Error(`Bind request failed with status ${response.status}`)
+		}
 
-        const responseText = await response.text();
-        let jsonPayload = null;
+		const responseText = await response.text()
+		let jsonPayload = null
 
-        try {
-            jsonPayload = JSON.parse(responseText);
-        } catch {
-            jsonPayload = null;
-        }
+		try {
+			jsonPayload = JSON.parse(responseText)
+		} catch {
+			jsonPayload = null
+		}
 
-        return normalizeBindingResponse(jsonPayload, responseText);
-    }).then((bindingResponse) => {
-        applyBindingColor(target, bindingResponse.success);
+		return normalizeBindingResponse(jsonPayload, responseText)
+	}).then((bindingResponse) => {
+		applyBindingColor(target, bindingResponse.success)
 
-        if (bindingResponse.success) {
-            if (typeof toDoAfterSuccess === 'function') {
-                toDoAfterSuccess(bindingResponse);
-            }
-        } else if (typeof toDoInCaseOfError === 'function') {
-            toDoInCaseOfError(bindingResponse);
-        }
+		if (bindingResponse.success) {
+			if (typeof toDoAfterSuccess === 'function') {
+				toDoAfterSuccess(bindingResponse)
+			}
+		} else if (typeof toDoInCaseOfError === 'function') {
+			toDoInCaseOfError(bindingResponse)
+		}
 
-        showBfmwMessage(bindingResponse.type, bindingResponse.title, bindingResponse.message);
-        return bindingResponse;
-    }).catch((error) => {
-        applyBindingColor(target, false);
+		showBfmwMessage(bindingResponse.type, bindingResponse.title, bindingResponse.message)
+		return bindingResponse
+	}).catch((error) => {
+		applyBindingColor(target, false)
 
-        const networkResponse = {
-            success: false,
-            inProgress: false,
-            type: 'error',
-            title: 'Erreur grave de traitement',
-            message: error.message
-        };
+		const networkResponse = {
+			success: false,
+			inProgress: false,
+			type: 'error',
+			title: 'Erreur grave de traitement',
+			message: error.message
+		}
 
-        if (typeof toDoInCaseOfError === 'function') {
-            toDoInCaseOfError(networkResponse);
-        }
+		if (typeof toDoInCaseOfError === 'function') {
+			toDoInCaseOfError(networkResponse)
+		}
 
-        showBfmwMessage(networkResponse.type, networkResponse.title, networkResponse.message);
-        return networkResponse;
-    }).finally(() => {
-        window.bfmwLoading?.hide?.();
-    });
+		showBfmwMessage(networkResponse.type, networkResponse.title, networkResponse.message)
+		return networkResponse
+	}).finally(() => {
+		window.bfmwLoading?.hide?.()
+	})
 }
 
-function normalizeBindingResponse(payload, fallbackText = '') {
-    if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'success')) {
-        return {
-            success: payload.success === true,
-            type: payload.type ?? '',
-            title: payload.title ?? '',
-            message: payload.message ?? '',
-        };
-    }
+function normalizeBindingResponse (payload, fallbackText = '') {
+	if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'success')) {
+		return {
+			success: payload.success === true,
+			type: payload.type ?? '',
+			title: payload.title ?? '',
+			message: payload.message ?? '',
+		}
+	}
 
-    return {
-        success: false,
-        type: '',
-        title: '',
-        message: fallbackText
-    };
+	return {
+		success: false, type: '', title: '', message: fallbackText
+	}
 }
 
-function showTemporarily(element) {
-  if (!element) return;
+function resetValidation (element) {
+	if (!element) return
 
-  clearTimeout(hideTimers.get(element));
+	clearTimeout(validationTimers.get(element))
+	validationTimers.delete(element)
 
-  element.classList.remove('hide');
+	const state = validationStates.get(element)
+	if (!state) return
 
-  hideTimers.set(element, setTimeout(() => {
-    element.classList.add('hide');
-    hideTimers.delete(element);
-  }, timerValue));
+	if (state.mode === 'visibility') {
+		element.classList.add('hide')
+	} else if (state.mode === 'color') {
+		element.style.backgroundColor = state.originalColor
+	}
+}
+
+function showValidation (validatorId, success) {
+	if (!validatorId) return
+
+	const done = document.getElementById(validatorId + '_done')
+	const fail = document.getElementById(validatorId + '_fail')
+
+	const hasIndicators = [done, fail].some(element => element && (validationStates.get(element)?.mode === 'visibility' || element.classList.contains(
+		'hide')))
+
+	if (hasIndicators) {
+		const target = success ? done : fail
+		const opposite = success ? fail : done
+
+		resetValidation(opposite)
+
+		if (!target) return
+
+		if (!validationStates.has(target)) {
+			validationStates.set(target, {
+				mode: 'visibility'
+			})
+		}
+
+		clearTimeout(validationTimers.get(target))
+
+		target.classList.remove('hide')
+
+		validationTimers.set(target, setTimeout(() => {
+			resetValidation(target)
+		}, timerValue))
+
+		return
+	}
+
+	const target = document.getElementById(validatorId)
+	if (!target) return
+
+	if (!validationStates.has(target)) {
+		validationStates.set(target, {
+			mode: 'color', originalColor: target.style.backgroundColor
+		})
+	}
+
+	clearTimeout(validationTimers.get(target))
+
+	target.style.backgroundColor = success ? 'var(--background-success)' : 'var(--background-alert)'
+
+	validationTimers.set(target, setTimeout(() => {
+		resetValidation(target)
+	}, timerValue))
 }
 
 toDoOnLoad(() => {
-  const triggers = document.querySelectorAll('[data-bfmw-binding]')
-  triggers.forEach((trigger) => {
-    trigger.removeAttribute('data-bfmw-binding')
-    const validator_id = trigger.dataset.bfmwValidatorId
-    trigger.addEventListener(((trigger instanceof HTMLInputElement && (trigger.type === 'text' || trigger.type === 'password' || trigger.type === 'email')) ? 'blur' : 'change'),
-      () => {
-        bfmw_bind(trigger.dataset.encodedParameters,
-          trigger.value,
-          trigger,
-          trigger.dataset.csrfId,
-          trigger.dataset.csrfToken,
-          trigger,
-          () => {
-            if (validator_id) {
-              showTemporarily(document.getElementById(validator_id + '_done'));
-              document.getElementById(validator_id + '_fail')?.classList.add('hide')
-            }
-          },
-          () => {
-            if (validator_id) {
-              showTemporarily(document.getElementById(validator_id + '_fail'));
-              document.getElementById(validator_id + '_done')?.classList.add('hide')
-            }
-          },)
-      })
-  })
-});
+	const triggers = document.querySelectorAll('[data-bfmw-binding]')
+	triggers.forEach((trigger) => {
+		trigger.removeAttribute('data-bfmw-binding')
+		const validator_id = trigger.dataset.bfmwValidatorId
+		let eventType = 'change'
+
+		if (trigger instanceof HTMLFormElement) {
+			eventType = 'submit'
+		} else if (trigger instanceof HTMLButtonElement) {
+			eventType = 'click'
+		} else if (trigger instanceof HTMLInputElement || trigger instanceof HTMLTextAreaElement) {
+			if (['text', 'password', 'email', 'number', 'search', 'tel', 'url'].includes(trigger.type)) {
+				eventType = 'blur'
+			} else if (['button', 'submit', 'reset', 'image'].includes(trigger.type)) {
+				eventType = 'click'
+			}
+		}
+
+		trigger.addEventListener(eventType, () => {
+			if (eventType === 'submit') {
+				event.preventDefault()
+			}
+			bfmw_bind(trigger.dataset.encodedParameters,
+				trigger.value,
+				trigger,
+				trigger.dataset.csrfId,
+				trigger.dataset.csrfToken,
+				null,
+				() => showValidation(validator_id, true),
+				() => showValidation(validator_id, false))
+		})
+	})
+})
