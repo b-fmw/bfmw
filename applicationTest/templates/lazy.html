@@ -1,0 +1,12 @@
+<div class="main">
+    <div class="limited">
+        <span>Le cadre ci-dessous est en lazyload</span>
+        <fieldset>
+            <legend>Lazy loading</legend>
+            <div id="id_destination_lazy" data-bfmw-lazyloading-destination  {LAZY_PARAMETERS} {TOKEN_CSRF}>
+                <img class="specific_loading" loading="lazy" src="{BFMW_ASSETS_BASE}/loading.gif" alt="loading" title="loading" />
+            </div>
+        </fieldset>
+        <button data-bfmw-lazyloading-trigger data-bfmw-destination-id="id_destination_lazy" {LAZY_PARAMETERS_TRIGGER} {TOKEN_CSRF}  >Cliquez-Ici</button>
+    </div>
+</div>
