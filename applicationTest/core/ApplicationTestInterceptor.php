@@ -54,7 +54,7 @@ class ApplicationTestInterceptor extends Interceptor
         $bindingInProgress = $_POST['bfmw_orig_bind'] ?? null;
         if ($bindingInProgress === "doing") {
             $parameters = new ParametersEncoder()->getParams($_POST['bfmw_orig_encoded_parameters']) ?? null;
-            switch ($parameters['tag']) {
+            switch ($parameters['tag']??"") {
                 case "form_modification" :
                     parent::sendBindingResponse(true, "success", "Informations reçues", "C'est tout bon, le paramètre reçu est : " . print_r($parameters, true));
                     break;
@@ -63,7 +63,13 @@ class ApplicationTestInterceptor extends Interceptor
                     parent::sendBindingResponse(true, "success", "Travail terminé", 'Fin du travail');
                     break;
                 case "form_check" :
-                    parent::sendBindingResponse(false);
+                    parent::sendBindingResponse(true);
+                    break;
+                case "lazyloading" :
+                    parent::sendBindingResponse(true,"data","","Deuxième partie");
+                    break;
+                case "lazyloading_trigger" :
+                    parent::sendBindingResponse(true,"data","","A cliqué quelque chose");
                     break;
                 default :
                     parent::sendBindingResponse(false);
