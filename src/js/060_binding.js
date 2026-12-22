@@ -195,37 +195,79 @@ function showValidation (validatorId, success) {
 	}, timerValue))
 }
 
-toDoOnLoad(() => {
-	const triggers = document.querySelectorAll('[data-bfmw-binding]')
-	triggers.forEach((trigger) => {
-		trigger.removeAttribute('data-bfmw-binding')
-		const validator_id = trigger.dataset.bfmwValidatorId
-		let eventType = 'change'
+function getBindingEventType(element) {
+	if (element instanceof HTMLFormElement) {
+		return 'submit';
+	}
 
-		if (trigger instanceof HTMLFormElement) {
-			eventType = 'submit'
-		} else if (trigger instanceof HTMLButtonElement) {
-			eventType = 'click'
-		} else if (trigger instanceof HTMLInputElement || trigger instanceof HTMLTextAreaElement) {
-			if (['text', 'password', 'email', 'number', 'search', 'tel', 'url'].includes(trigger.type)) {
-				eventType = 'blur'
-			} else if (['button', 'submit', 'reset', 'image'].includes(trigger.type)) {
-				eventType = 'click'
-			}
+	if (element instanceof HTMLButtonElement) {
+		return 'click';
+	}
+
+	if (element instanceof HTMLTextAreaElement) {
+		return 'blur';
+	}
+
+	if (element instanceof HTMLInputElement) {
+		if (['text', 'password', 'email', 'number', 'search', 'tel', 'url'].includes(element.type)) {
+			return 'blur';
 		}
 
-		trigger.addEventListener(eventType, () => {
-			if (eventType === 'submit') {
-				event.preventDefault()
-			}
-			bfmw_bind(trigger.dataset.encodedParameters,
-				trigger.value,
-				trigger,
-				trigger.dataset.csrfId,
-				trigger.dataset.csrfToken,
-				null,
-				() => showValidation(validator_id, true),
-				() => showValidation(validator_id, false))
-		})
-	})
+		if (['button', 'submit', 'reset', 'image'].includes(element.type)) {
+			return 'click';
+		}
+	}
+
+	return 'change';
+}
+
+function registerBinding(trigger, onSuccess = null, onError = null) {
+	const eventType = getBindingEventType(trigger);
+
+	let loading = false;
+
+	trigger.addEventListener(eventType, async (event) => {
+		if (eventType === 'submit') {
+			event.preventDefault();
+		}
+
+		if (loading) return;
+
+		loading = true;
+
+		try {
+			await executeBinding(trigger, onSuccess, onError);
+		} finally {
+			loading = false;
+		}
+	});
+}
+
+function executeBinding(element, onSuccess = null, onError = null) {
+	return bfmw_bind(
+		element.dataset.encodedParameters,
+		element.value,
+		element,
+		element.dataset.csrfId,
+		element.dataset.csrfToken,
+		null,
+		onSuccess,
+		onError
+	);
+}
+
+toDoOnLoad(() => {
+	const triggers = document.querySelectorAll('[data-bfmw-binding]');
+
+	triggers.forEach((trigger) => {
+		trigger.removeAttribute('data-bfmw-binding');
+
+		const validator_id = trigger.dataset.bfmwValidatorId;
+
+		registerBinding(
+			trigger,
+			() => showValidation(validator_id, true),
+			() => showValidation(validator_id, false)
+		);
+	});
 })

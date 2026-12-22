@@ -8,32 +8,32 @@
  */
 
 toDoOnLoad(() => {
-	const destinationLayout = document.querySelectorAll('[data-bfmw-lazyloading-destination]')
-	destinationLayout.forEach((destination) => {
-		destination.removeAttribute('data-bfmw-lazyloading-destination')
+	const destinations = document.querySelectorAll('[data-bfmw-lazyloading-destination]');
 
-		bfmw_bind(destination.dataset.encodedParameters,
-			destination.value,
+	destinations.forEach((destination) => {
+		destination.removeAttribute('data-bfmw-lazyloading-destination');
+
+		executeBinding(
 			destination,
-			destination.dataset.csrfId,
-			destination.dataset.csrfToken,
-			null,
-			(reponse) => destination.innerText = reponse.message);
-	})
+			(reponse) => {
+				destination.innerText = reponse.message;
+			}
+		);
+	});
 
-	const triggers = document.querySelectorAll('[data-bfmw-lazyloading-trigger]')
+	const triggers = document.querySelectorAll('[data-bfmw-lazyloading-trigger]');
+
 	triggers.forEach((trigger) => {
-		trigger.removeAttribute('data-bfmw-lazyloading-trigger')
-		const destination = document.getElementById(trigger.dataset.bfmwDestinationId??"")
+		trigger.removeAttribute('data-bfmw-lazyloading-trigger');
+
+		const destination = document.getElementById(trigger.dataset.bfmwDestinationId ?? '');
 		if (!destination) return;
-		trigger.addEventListener("click", () => {
-			bfmw_bind(trigger.dataset.encodedParameters,
-				trigger.value,
-				trigger,
-				trigger.dataset.csrfId,
-				trigger.dataset.csrfToken,
-				null,
-				(reponse) => destination.innerText = reponse.message);
-		});
-	})
+
+		registerBinding(
+			trigger,
+			(reponse) => {
+				destination.innerText = reponse.message;
+			}
+		);
+	});
 })
