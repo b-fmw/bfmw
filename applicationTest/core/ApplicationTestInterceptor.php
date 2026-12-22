@@ -28,17 +28,37 @@ class ApplicationTestInterceptor extends Interceptor
     {
         $route = $_GET['bfmw_orig_p'] ?? null;
         switch ($route) {
-            case 'Forms':
-                if (isset($_POST['bfmw_orig_nom'])) {
-                    Application::$globalHelpers->makeMessage("success", "Informations reçues", "C'est tout bon, ton nom est : {$_POST['bfmw_orig_nom']}");
-                    Application::$globalHelpers->makeMessage("warning", "Informations reçues", "Message 2" . print_r(new ParametersEncoder()->getParams($_POST['bfmw_orig_encoded_parameters']), true));
-                    return true;
-                }
-                if (isset($_POST['bfmw_orig_csrf_id']) && $_POST['bfmw_orig_csrf_id'] == 'deleteForm') {
-                    Application::$globalHelpers->makeMessage("success", "Informations reçues", "C'est tout bon, le paramètre reçu est : " . print_r(new ParametersEncoder()->getParams($_POST['bfmw_orig_encoded_parameters']), true));
-                    return true;
-                }
-                break;
+        case 'Forms':
+            if (isset($_POST['bfmw_orig_nom'])) {
+                Application::$globalHelpers->makeMessage(
+                    "success", "Informations reçues",
+                    "C'est tout bon, ton nom est : {$_POST['bfmw_orig_nom']}"
+                );
+                Application::$globalHelpers->makeMessage(
+                    "warning", "Informations reçues", "Message 2".print_r(
+                        new ParametersEncoder()->getParams(
+                            $_POST['bfmw_orig_encoded_parameters']
+                        ), true
+                    )
+                );
+
+                return true;
+            }
+            if (isset($_POST['bfmw_orig_csrf_id'])
+                && $_POST['bfmw_orig_csrf_id'] == 'deleteForm'
+            ) {
+                Application::$globalHelpers->makeMessage(
+                    "success", "Informations reçues",
+                    "C'est tout bon, le paramètre reçu est : ".print_r(
+                        new ParametersEncoder()->getParams(
+                            $_POST['bfmw_orig_encoded_parameters']
+                        ), true
+                    )
+                );
+
+                return true;
+            }
+            break;
         }
 
         return false;
@@ -53,28 +73,47 @@ class ApplicationTestInterceptor extends Interceptor
     {
         $bindingInProgress = $_POST['bfmw_orig_bind'] ?? null;
         if ($bindingInProgress === "doing") {
-            $parameters = new ParametersEncoder()->getParams($_POST['bfmw_orig_encoded_parameters']) ?? null;
-            switch ($parameters['tag']??"") {
-                case "form_modification" :
-                    parent::sendBindingResponse(true, "success", "Informations reçues", "C'est tout bon, le paramètre reçu est : " . print_r($parameters, true));
-                    break;
-                case "form_binding" :
-                    sleep(2);
-                    parent::sendBindingResponse(true, "success", "Travail terminé", 'Fin du travail');
-                    break;
-                case "form_check" :
-                    parent::sendBindingResponse(true);
-                    break;
-                case "lazyloading" :
-                    parent::sendBindingResponse(true,"data","","Deuxième partie");
-                    break;
-                case "lazyloading_trigger" :
-                    parent::sendBindingResponse(true,"data","","A cliqué quelque chose");
-                    break;
-                default :
-                    parent::sendBindingResponse(false);
-                    break;
+            $parameters = new ParametersEncoder()->getParams(
+                $_POST['bfmw_orig_encoded_parameters']
+            ) ?? null;
+            switch ($parameters['tag'] ?? "") {
+            case "form_modification" :
+                parent::sendBindingResponse(
+                    true, "success", "Informations reçues",
+                    "C'est tout bon, le paramètre reçu est : ".print_r(
+                        $parameters, true
+                    )
+                );
+                break;
+            case "form_binding" :
+                sleep(2);
+                parent::sendBindingResponse(
+                    true, "success", "Travail terminé", 'Fin du travail'
+                );
+                break;
+            case "form_check" :
+                parent::sendBindingResponse(true);
+                break;
+            case "lazyloading" :
+                parent::sendBindingResponse(
+                    true, "data", "", "Deuxième partie"
+                );
+                break;
+            case "lazyloading_trigger" :
+                parent::sendBindingResponse(
+                    true, "data", "", "A cliqué quelque chose"
+                );
+                break;
+            case "lazyloading_trigger_form" :
+                parent::sendBindingResponse(
+                    true, "data", "", $_POST['bfmw_orig_binding_value']
+                );
+                break;
+            default :
+                parent::sendBindingResponse(false);
+                break;
             }
+
             return true;
         }
 

@@ -35,6 +35,7 @@ class Lazy extends PageGenerator
         $this->engine->affectToHTML([
             "LAZY_PARAMETERS" => $this->paramGenerator->generateInline("param",["tag" => "lazyloading","params" => "someparam"]),
             "LAZY_PARAMETERS_TRIGGER" => $this->paramGenerator->generateInline("param",["tag" => "lazyloading_trigger","params" => "someparam"]),
+            "LAZY_PARAMETERS_TRIGGER_FORM" => $this->paramGenerator->generateInline("param",["tag" => "lazyloading_trigger_form","params" => "someparam"]),
             "TOKEN_CSRF" => Application::$globalHelpers->csrf->generateInline("param","lazyloading", false)
             ]);
         $this->engine->generateCompleteHTML();

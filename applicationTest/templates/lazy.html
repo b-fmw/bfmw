@@ -8,5 +8,12 @@
             </div>
         </fieldset>
         <button data-bfmw-lazyloading-trigger data-bfmw-destination-id="id_destination_lazy" {LAZY_PARAMETERS_TRIGGER} {TOKEN_CSRF}  >Cliquez-Ici</button>
+        <fieldset>
+            <legend>Formulaire</legend>
+            <form data-bfmw-lazyloading-trigger data-bfmw-destination-id="id_destination_lazy" {LAZY_PARAMETERS_TRIGGER_FORM} {TOKEN_CSRF}>
+                <input type="text" name="donnees" />
+                <input type="submit" value="Envoyer" />
+            </form>
+        </fieldset>
     </div>
 </div>
